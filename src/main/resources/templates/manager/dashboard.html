@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Fleet Manager Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3 th:text="${title}">Dashboard</h3>
+<div th:replace="~{fragments :: analytics(${data})}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Return')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Return - Booking #<span th:text="${booking.id}">1</span></h3>
+<div class="card mb-3"><div class="card-body">
+    <div class="row">
+        <div class="col-md-6">
+            <p class="mb-1"><strong>Customer:</strong> <span th:text="${booking.customer.name}">c</span></p>
+            <p class="mb-1"><strong>Vehicle:</strong> <span th:text="${booking.vehicle.title}">v</span></p>
+            <p class="mb-1"><strong>Should return:</strong> <span th:text="${@fmt.dt(booking.endTime)}">t</span> at <span th:text="${booking.returnBranch.name}">b</span></p>
+        </div>
+        <div class="col-md-6">
+            <p class="mb-1"><strong>Pickup odometer:</strong> <span th:text="${rental.pickupOdometer}">0</span> km</p>
+            <p class="mb-1"><strong>Pickup fuel:</strong> <span th:text="${rental.pickupFuel}">0</span>%</p>
+            <p class="mb-1"><strong>Pickup notes:</strong> <span th:text="${rental.pickupNotes}">n</span></p>
+            <div><a th:each="p : ${photos}" th:href="@{'/uploads/' + ${p.filePath}}" target="_blank" class="me-2" th:text="${p.type} + ' photo'">photo</a></div>
+        </div>
+    </div>
+</div></div>
+<div class="card"><div class="card-body">
+    <h5>Return inspection</h5>
+    <form method="post" th:action="@{/staff/return/{id}(id=${rental.id})}" enctype="multipart/form-data">
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label">Return odometer (km)</label><input class="form-control" type="number" name="odometer" th:min="${rental.pickupOdometer}" th:value="${rental.pickupOdometer}" required></div>
+            <div class="col-md-3"><label class="form-label">Fuel level (%)</label><input class="form-control" type="number" name="fuel" min="0" max="100" th:value="${rental.pickupFuel}" required></div>
+            <div class="col-md-3"><label class="form-label">Damage cost (Rs)</label><input class="form-control" type="number" name="damageCost" min="0" value="0"></div>
+            <div class="col-md-3"><label class="form-label">Damage notes</label><input class="form-control" name="damageNotes"></div>
+            <div class="col-md-12"><label class="form-label">Return condition notes</label><input class="form-control" name="notes"></div>
+            <div class="col-12"><label class="form-label">Return photos (at least one)</label><input class="form-control" type="file" name="photos" accept="image/*" multiple required></div>
+        </div>
+        <p class="text-muted mt-2 mb-0">The system calculates rent, driver charges, late fine, fuel shortfall, extra mileage and damage, deducts the bill from the deposit and shows the refund.</p>
+        <button class="btn btn-primary mt-3" type="submit">Complete return and generate invoice</button>
+    </form>
+</div></div>
+</div>
+</body>
+</html>

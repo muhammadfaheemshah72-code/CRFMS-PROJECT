@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Trips')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>My trips</h3>
+<p class="text-muted" th:if="${#lists.isEmpty(trips)}">No trips assigned yet.</p>
+<table class="table bg-white" th:unless="${#lists.isEmpty(trips)}">
+    <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Rental</th><th>Trip status</th><th></th></tr></thead>
+    <tbody><tr th:each="b : ${trips}">
+        <td th:text="'#' + ${b.id}">1</td><td th:text="${b.customer.name} + ' (' + ${b.customer.phone} + ')'">c</td><td th:text="${b.vehicle.title}">v</td>
+        <td th:text="${@fmt.dt(b.startTime)} + ' - ' + ${b.pickupBranch.name}">s</td><td th:text="${@fmt.dt(b.endTime)} + ' - ' + ${b.returnBranch.name}">e</td>
+        <td th:text="${b.status}">st</td>
+        <td><span class="badge bg-info text-dark" th:text="${b.tripStatus}">ts</span></td>
+        <td>
+            <form method="post" th:action="@{/driver/trips/{id}/status(id=${b.id})}" th:if="${b.tripStatus.name() == 'ASSIGNED'}">
+                <input type="hidden" name="status" value="STARTED"><button class="btn btn-sm btn-primary">Start trip</button></form>
+            <form method="post" th:action="@{/driver/trips/{id}/status(id=${b.id})}" th:if="${b.tripStatus.name() == 'STARTED'}">
+                <input type="hidden" name="status" value="COMPLETED"><button class="btn btn-sm btn-success">Complete trip</button></form>
+        </td></tr></tbody>
+</table>
+<p class="text-muted">A trip can be started after the customer has accepted the agreement and the rental is active.</p>
+</div>
+</body>
+</html>

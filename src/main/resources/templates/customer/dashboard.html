@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Welcome, <span th:text="${currentUser.name}">name</span></h3>
+<div class="row g-3 my-2">
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Verification</div>
+        <div class="display-6" th:text="${currentUser.verificationStatus}">status</div>
+        <a th:href="@{/customer/verification}">Open</a></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Upcoming bookings</div><div class="display-6" th:text="${upcomingCount}">0</div></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Active rentals</div><div class="display-6" th:text="${activeCount}">0</div></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Completed rentals</div><div class="display-6" th:text="${doneCount}">0</div></div></div></div>
+</div>
+<div class="alert alert-warning" th:if="${currentUser.verificationStatus.name() != 'APPROVED'}">
+    You can book only after branch staff approve your CNIC and driving license. <a th:href="@{/customer/verification}">Upload documents</a>
+</div>
+<div class="alert alert-danger" th:if="${currentUser.blacklisted}" th:text="'Your account is blacklisted: ' + ${currentUser.blacklistReason}"></div>
+<div class="row g-3">
+    <div class="col-md-7"><div class="card"><div class="card-header">My bookings</div><div class="card-body">
+        <p class="text-muted" th:if="${#lists.isEmpty(bookings)}">No bookings yet. <a th:href="@{/search}">Search vehicles</a></p>
+        <table class="table table-sm" th:unless="${#lists.isEmpty(bookings)}">
+            <thead><tr><th>#</th><th>Vehicle</th><th>Period</th><th>Status</th><th></th></tr></thead>
+            <tbody><tr th:each="b : ${bookings}">
+                <td th:text="${b.id}">1</td><td th:text="${b.vehicle.title}">car</td>
+                <td th:text="${@fmt.dt(b.startTime)} + ' - ' + ${@fmt.dt(b.endTime)}">period</td>
+                <td><span class="badge" th:classappend="${b.status.name() == 'CONFIRMED'} ? 'bg-primary' : (${b.status.name() == 'ACTIVE'} ? 'bg-success' : (${b.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))" th:text="${b.status}">status</span></td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/customer/bookings/{id}(id=${b.id})}">Open</a></td></tr></tbody>
+        </table></div></div></div>
+    <div class="col-md-5"><div class="card"><div class="card-header">Latest alerts</div><div class="card-body">
+        <p class="text-muted" th:if="${#lists.isEmpty(recent)}">No alerts.</p>
+        <div th:each="n : ${recent}" class="mb-2"><small class="text-muted" th:text="${@fmt.dt(n.createdAt)}">time</small><div th:text="${n.message}">msg</div></div>
+        <a th:href="@{/notifications}">All notifications</a></div></div></div>
+</div>
+</div>
+</body>
+</html>

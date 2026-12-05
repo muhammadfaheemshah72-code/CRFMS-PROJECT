@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>User accounts</h3>
+<div class="card mb-3"><div class="card-body">
+    <h6>Create staff, driver, fleet manager or admin account</h6>
+    <form method="post" th:action="@{/admin/users/create}">
+        <div class="row g-2">
+            <div class="col-md-2"><input class="form-control" name="name" placeholder="Full name" required></div>
+            <div class="col-md-3"><input class="form-control" type="email" name="email" placeholder="Email" required></div>
+            <div class="col-md-2"><input class="form-control" name="phone" placeholder="Phone"></div>
+            <div class="col-md-2"><input class="form-control" type="password" name="password" placeholder="Password" minlength="6" required></div>
+            <div class="col-md-1"><select class="form-select" name="role">
+                <option th:each="r : ${roles}" th:if="${r.name() != 'CUSTOMER'}" th:value="${r}" th:text="${r}"></option></select></div>
+            <div class="col-md-1"><select class="form-select" name="branchId"><option value="">Branch</option>
+                <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name}"></option></select></div>
+            <div class="col-md-1"><button class="btn btn-primary w-100">Create</button></div>
+        </div>
+    </form>
+</div></div>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th></th><th>New password</th></tr></thead>
+    <tbody><tr th:each="u : ${users}">
+        <td th:text="${u.name}">n</td><td th:text="${u.email}">e</td><td th:text="${u.role}">r</td><td th:text="${u.branch != null} ? ${u.branch.name} : '-'">b</td>
+        <td><span class="badge" th:classappend="${u.active} ? 'bg-success' : 'bg-secondary'" th:text="${u.active} ? 'Active' : 'Disabled'">s</span></td>
+        <td><form method="post" th:action="@{/admin/users/{id}/toggle(id=${u.id})}">
+            <input type="hidden" name="active" th:value="${!u.active}"><button class="btn btn-sm btn-outline-secondary" th:text="${u.active} ? 'Disable' : 'Enable'">t</button></form></td>
+        <td><form method="post" th:action="@{/admin/users/{id}/reset(id=${u.id})}"><div class="input-group input-group-sm">
+            <input class="form-control" type="password" name="password" minlength="6" placeholder="new password" required><button class="btn btn-outline-primary">Set</button></div></form></td>
+    </tr></tbody>
+</table>
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Feedback')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Customer feedback <small class="text-muted" th:text="'Average: ' + ${average != null ? #numbers.formatDecimal(average, 1, 1) : 0} + ' / 5'"></small></h3>
+<p class="text-muted" th:if="${#lists.isEmpty(items)}">No feedback yet.</p>
+<table class="table table-sm bg-white" th:unless="${#lists.isEmpty(items)}">
+    <thead><tr><th>Date</th><th>Customer</th><th>Vehicle</th><th>Rating</th><th>Comment</th></tr></thead>
+    <tbody><tr th:each="f : ${items}"><td th:text="${@fmt.dt(f.createdAt)}">d</td><td th:text="${f.customer.name}">c</td><td th:text="${f.booking.vehicle.title}">v</td>
+        <td th:text="${f.rating} + ' / 5'">r</td><td th:text="${f.commentText}">t</td></tr></tbody>
+</table>
+</div>
+</body>
+</html>

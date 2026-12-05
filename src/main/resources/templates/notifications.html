@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Notifications</h3>
+    <form method="post" th:action="@{/notifications/read}"><button class="btn btn-outline-secondary btn-sm">Mark all as read</button></form>
+</div>
+<p class="text-muted" th:if="${#lists.isEmpty(items)}">No notifications yet.</p>
+<div class="list-group">
+    <a th:each="n : ${items}" th:href="${n.link != null} ? @{${n.link}} : '#'" class="list-group-item list-group-item-action" th:classappend="${!n.readFlag} ? 'list-group-item-warning'">
+        <div class="d-flex justify-content-between"><strong th:text="${n.category}">CAT</strong><small th:text="${@fmt.dt(n.createdAt)}">time</small></div>
+        <div th:text="${n.message}">message</div>
+    </a>
+</div>
+</div>
+</body>
+</html>

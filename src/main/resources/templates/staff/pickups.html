@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pickups')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Confirmed bookings (pickup)</h3>
+<p class="text-muted" th:if="${#lists.isEmpty(bookings)}">No confirmed bookings.</p>
+<table class="table table-sm bg-white" th:unless="${#lists.isEmpty(bookings)}">
+    <thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Type</th><th>Pickup time</th><th>Driver</th><th></th></tr></thead>
+    <tbody><tr th:each="b : ${bookings}">
+        <td th:text="${b.id}">1</td><td th:text="${b.customer.name}">c</td><td th:text="${b.vehicle.title}">v</td>
+        <td th:text="${b.withDriver} ? 'With driver' : 'Self-drive'">t</td><td th:text="${@fmt.dt(b.startTime)}">s</td>
+        <td th:text="${b.withDriver} ? (${b.driver != null} ? ${b.driver.name} : 'Not assigned') : '-'">d</td>
+        <td><a class="btn btn-sm btn-primary" th:href="@{/staff/pickup/{id}(id=${b.id})}">Open</a></td></tr></tbody>
+</table>
+</div>
+</body>
+</html>

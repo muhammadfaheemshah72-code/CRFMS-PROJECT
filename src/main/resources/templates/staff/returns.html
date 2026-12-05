@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Returns')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Active rentals (return)</h3>
+<p class="text-muted" th:if="${#lists.isEmpty(rentals)}">No active rentals.</p>
+<table class="table table-sm bg-white" th:unless="${#lists.isEmpty(rentals)}">
+    <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Return time</th><th>Return branch</th><th></th></tr></thead>
+    <tbody><tr th:each="r : ${rentals}">
+        <td th:text="'#' + ${r.booking.id}">1</td><td th:text="${r.booking.customer.name}">c</td><td th:text="${r.booking.vehicle.title}">v</td>
+        <td><span th:text="${@fmt.dt(r.booking.endTime)}">t</span> <span class="badge bg-danger" th:if="${r.booking.endTime.isBefore(now)}">LATE</span></td>
+        <td th:text="${r.booking.returnBranch.name}">b</td>
+        <td><a class="btn btn-sm btn-warning" th:href="@{/staff/return/{id}(id=${r.id})}">Record return</a></td></tr></tbody>
+</table>
+<h5 class="mt-4">Pickup recorded - waiting for the customer to accept the agreement</h5>
+<p class="text-muted" th:if="${#lists.isEmpty(waiting)}">None.</p>
+<ul th:unless="${#lists.isEmpty(waiting)}"><li th:each="r : ${waiting}" th:text="'#' + ${r.booking.id} + ' ' + ${r.booking.customer.name} + ' - ' + ${r.booking.vehicle.title}"></li></ul>
+</div>
+</body>
+</html>

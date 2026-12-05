@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3 th:text="${title}">Dashboard</h3>
+<div class="mb-3">
+    <a class="btn btn-outline-dark btn-sm me-1" th:href="@{/admin/branches}">Branches</a>
+    <a class="btn btn-outline-dark btn-sm me-1" th:href="@{/admin/users}">User accounts</a>
+    <a class="btn btn-outline-dark btn-sm me-1" th:href="@{/admin/categories}">Categories and rates</a>
+    <a class="btn btn-outline-dark btn-sm me-1" th:href="@{/manager/vehicles}">Vehicles</a>
+    <a class="btn btn-outline-dark btn-sm" th:href="@{/manager/maintenance}">Maintenance</a>
+</div>
+<div th:replace="~{fragments :: analytics(${data})}"></div>
+</div>
+</body>
+</html>

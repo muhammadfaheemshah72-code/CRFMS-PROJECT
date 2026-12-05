@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Bookings')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>My bookings</h3>
+<p class="text-muted" th:if="${#lists.isEmpty(bookings)}">No bookings yet.</p>
+<table class="table table-sm bg-white" th:unless="${#lists.isEmpty(bookings)}">
+    <thead><tr><th>#</th><th>Vehicle</th><th>Type</th><th>Pickup</th><th>Return</th><th>Status</th><th></th></tr></thead>
+    <tbody><tr th:each="b : ${bookings}">
+        <td th:text="${b.id}">1</td><td th:text="${b.vehicle.title}">car</td><td th:text="${b.withDriver} ? 'With driver' : 'Self-drive'">type</td>
+        <td th:text="${@fmt.dt(b.startTime)}">s</td><td th:text="${@fmt.dt(b.endTime)}">e</td>
+        <td><span class="badge" th:classappend="${b.status.name() == 'CONFIRMED'} ? 'bg-primary' : (${b.status.name() == 'ACTIVE'} ? 'bg-success' : (${b.status.name() == 'COMPLETED'} ? 'bg-secondary' : 'bg-danger'))" th:text="${b.status}">status</span></td>
+        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/customer/bookings/{id}(id=${b.id})}">Open</a></td></tr></tbody>
+</table>
+</div>
+</body>
+</html>

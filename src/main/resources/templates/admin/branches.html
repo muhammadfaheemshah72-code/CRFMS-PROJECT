@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Branches')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Branches</h3>
+<div class="card mb-3"><div class="card-body">
+    <h6>Add branch</h6>
+    <form method="post" th:action="@{/admin/branches/save}">
+        <div class="row g-2">
+            <div class="col-md-3"><input class="form-control" name="name" placeholder="Branch name" required></div>
+            <div class="col-md-2"><input class="form-control" name="city" placeholder="City" required></div>
+            <div class="col-md-3"><input class="form-control" name="address" placeholder="Address"></div>
+            <div class="col-md-2"><input class="form-control" name="phone" placeholder="Phone"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+        </div>
+    </form>
+</div></div>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Name</th><th>City</th><th>Address</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+    <tbody><tr th:each="b : ${branches}">
+        <td><form th:id="'bf' + ${b.id}" method="post" th:action="@{/admin/branches/save}"></form>
+            <input type="hidden" name="id" th:value="${b.id}" th:attr="form='bf' + ${b.id}">
+            <input class="form-control form-control-sm" name="name" th:value="${b.name}" th:attr="form='bf' + ${b.id}" required></td>
+        <td><input class="form-control form-control-sm" name="city" th:value="${b.city}" th:attr="form='bf' + ${b.id}" required></td>
+        <td><input class="form-control form-control-sm" name="address" th:value="${b.address}" th:attr="form='bf' + ${b.id}"></td>
+        <td><input class="form-control form-control-sm" name="phone" th:value="${b.phone}" th:attr="form='bf' + ${b.id}"></td>
+        <td><span class="badge" th:classappend="${b.active} ? 'bg-success' : 'bg-secondary'" th:text="${b.active} ? 'Active' : 'Inactive'">s</span></td>
+        <td class="text-nowrap"><button class="btn btn-sm btn-outline-primary" th:attr="form='bf' + ${b.id}">Save</button></td>
+        <td><form method="post" th:action="@{/admin/branches/{id}/toggle(id=${b.id})}">
+            <input type="hidden" name="active" th:value="${!b.active}"><button class="btn btn-sm btn-outline-secondary" th:text="${b.active} ? 'Deactivate' : 'Activate'">t</button></form></td>
+    </tr></tbody>
+</table>
+</div>
+</body>
+</html>

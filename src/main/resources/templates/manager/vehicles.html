@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Vehicles')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Fleet (<span th:text="${#lists.size(vehicles)}">0</span> vehicles)</h3>
+    <a class="btn btn-primary" th:href="@{/manager/vehicles/new}">Add vehicle</a>
+</div>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Photo</th><th>Plate</th><th>Vehicle</th><th>Category</th><th>Branch</th><th>Rate</th><th>Trans.</th><th>Status</th><th>Odometer</th><th>Fuel</th><th></th></tr></thead>
+    <tbody><tr th:each="v : ${vehicles}">
+        <td><img th:if="${v.firstPhoto != null}" th:src="@{'/uploads/' + ${v.firstPhoto}}" width="60" alt="car"></td>
+        <td th:text="${v.plateNumber}">p</td><td th:text="${v.make} + ' ' + ${v.model} + ' ' + ${v.modelYear}">v</td>
+        <td th:text="${v.category.name}">c</td><td th:text="${v.branch.name}">b</td><td th:text="${@fmt.money(v.dailyRate)}">r</td><td th:text="${v.transmission}">t</td>
+        <td><span class="badge" th:classappend="${v.status.name() == 'AVAILABLE'} ? 'bg-success' : (${v.status.name() == 'BOOKED'} ? 'bg-primary' : (${v.status.name() == 'RENTED'} ? 'bg-warning text-dark' : 'bg-danger'))" th:text="${v.status}">s</span></td>
+        <td th:text="${v.odometer} + ' km'">o</td><td th:text="${v.fuelLevel} + '%'">f</td>
+        <td class="text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/manager/vehicles/{id}/edit(id=${v.id})}">Edit</a>
+            <form class="d-inline" method="post" th:action="@{/manager/vehicles/{id}/remove(id=${v.id})}" onsubmit="return confirm('Remove this vehicle from the fleet?');">
+                <button class="btn btn-sm btn-outline-danger">Remove</button></form>
+        </td></tr></tbody>
+</table>
+</div>
+</body>
+</html>

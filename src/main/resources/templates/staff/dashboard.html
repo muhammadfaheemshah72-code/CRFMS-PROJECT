@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Staff Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Branch Staff Dashboard</h3>
+<div class="row g-3 my-1">
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Pending verifications</div><div class="display-6" th:text="${pendingCount}">0</div><a th:href="@{/staff/verifications}">Open</a></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Pickups (next 24h)</div><div class="display-6" th:text="${#lists.size(pickups)}">0</div><a th:href="@{/staff/pickups}">Open</a></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Active rentals</div><div class="display-6" th:text="${#lists.size(returns)}">0</div><a th:href="@{/staff/returns}">Open</a></div></div></div>
+    <div class="col-md-3"><div class="card stat-card border-danger"><div class="card-body"><div class="text-muted">Late returns</div><div class="display-6 text-danger" th:text="${lateCount}">0</div></div></div></div>
+</div>
+<div class="row g-3">
+<div class="col-md-6"><div class="card"><div class="card-header">Pickups due</div><div class="card-body">
+    <p class="text-muted" th:if="${#lists.isEmpty(pickups)}">No pickups in the next 24 hours.</p>
+    <table class="table table-sm" th:unless="${#lists.isEmpty(pickups)}"><tbody>
+        <tr th:each="b : ${pickups}"><td th:text="'#' + ${b.id}">1</td><td th:text="${b.customer.name}">c</td><td th:text="${b.vehicle.title}">v</td><td th:text="${@fmt.dt(b.startTime)}">t</td>
+            <td><a class="btn btn-sm btn-primary" th:href="@{/staff/pickup/{id}(id=${b.id})}">Pickup</a></td></tr></tbody></table>
+</div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Active rentals</div><div class="card-body">
+    <p class="text-muted" th:if="${#lists.isEmpty(returns)}">No active rentals.</p>
+    <table class="table table-sm" th:unless="${#lists.isEmpty(returns)}"><tbody>
+        <tr th:each="r : ${returns}"><td th:text="'#' + ${r.booking.id}">1</td><td th:text="${r.booking.customer.name}">c</td><td th:text="${r.booking.vehicle.title}">v</td><td th:text="${@fmt.dt(r.booking.endTime)}">t</td>
+            <td><a class="btn btn-sm btn-warning" th:href="@{/staff/return/{id}(id=${r.id})}">Return</a></td></tr></tbody></table>
+</div></div></div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Booking')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Booking #<span th:text="${booking.id}">1</span>
+    <span class="badge bg-secondary" th:text="${booking.status}">status</span></h3>
+<div class="row g-3">
+<div class="col-md-6"><div class="card"><div class="card-header">Details</div><div class="card-body">
+    <p class="mb-1"><strong>Vehicle:</strong> <span th:text="${booking.vehicle.title}">car</span></p>
+    <p class="mb-1"><strong>Type:</strong> <span th:text="${booking.withDriver} ? 'With driver' : 'Self-drive'">type</span></p>
+    <p class="mb-1"><strong>Pickup:</strong> <span th:text="${@fmt.dt(booking.startTime)} + ' at ' + ${booking.pickupBranch.name}"></span></p>
+    <p class="mb-1"><strong>Return:</strong> <span th:text="${@fmt.dt(booking.endTime)} + ' at ' + ${booking.returnBranch.name}"></span></p>
+    <p class="mb-1"><strong>Estimated rent:</strong> <span th:text="${@fmt.money(booking.estimatedAmount)}"></span></p>
+    <p class="mb-1"><strong>Security deposit:</strong> <span th:text="${@fmt.money(booking.depositAmount)}"></span></p>
+    <p class="mb-1" th:if="${booking.withDriver}"><strong>Driver:</strong>
+        <span th:text="${booking.driver != null} ? ${booking.driver.name} + ' (trip: ' + ${booking.tripStatus} + ')' : 'Not assigned yet'"></span></p>
+    <form method="post" th:action="@{/customer/bookings/{id}/cancel(id=${booking.id})}" th:if="${booking.status.name() == 'CONFIRMED' and rental == null}"
+          onsubmit="return confirm('Cancel this booking?');">
+        <button class="btn btn-outline-danger mt-2">Cancel booking</button>
+        <small class="text-muted d-block">Full deposit refund if cancelled 24 hours before pickup, otherwise 20% is kept.</small>
+    </form>
+</div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Payments (simulated)</div><div class="card-body">
+    <table class="table table-sm mb-0"><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th class="text-end">Amount</th></tr></thead>
+        <tbody><tr th:each="p : ${payments}"><td th:text="${@fmt.dt(p.createdAt)}">d</td><td th:text="${p.type}">t</td><td th:text="${p.referenceNo}">r</td><td class="text-end" th:text="${@fmt.money(p.amount)}">0</td></tr></tbody></table>
+</div></div></div>
+</div>
+
+<div class="card mt-3" th:if="${rental != null}">
+    <div class="card-header">Rental and digital agreement</div>
+    <div class="card-body">
+        <p class="mb-1"><strong>Pickup:</strong> odometer <span th:text="${rental.pickupOdometer}">0</span> km, fuel <span th:text="${rental.pickupFuel}">0</span>%</p>
+        <p class="mb-2" th:if="${rental.returnedAt != null}"><strong>Return:</strong> <span th:text="${@fmt.dt(rental.returnedAt)}">time</span>, odometer <span th:text="${rental.returnOdometer}">0</span> km, fuel <span th:text="${rental.returnFuel}">0</span>%</p>
+        <pre class="agreement" th:text="${rental.agreementText}">agreement</pre>
+        <form method="post" th:action="@{/customer/rentals/{id}/accept(id=${rental.id})}" th:if="${rental.status.name() == 'PICKUP_RECORDED'}">
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="agree" required>
+                <label class="form-check-label" for="agree">I have read and I accept this digital rental agreement.</label></div>
+            <button class="btn btn-success">Accept agreement and start rental</button>
+        </form>
+        <p class="text-success mb-2" th:if="${rental.agreementAccepted}" th:text="'Agreement accepted on ' + ${@fmt.dt(rental.acceptedAt)}"></p>
+        <div th:if="${photos != null and !#lists.isEmpty(photos)}">
+            <strong>Condition photos</strong><br>
+            <a th:each="p : ${photos}" th:href="@{'/uploads/' + ${p.filePath}}" target="_blank" class="me-2"><span th:text="${p.type} + ' photo'">photo</span></a>
+        </div>
+        <a class="btn btn-outline-primary mt-2" th:if="${invoice != null}" th:href="@{/invoice/{id}(id=${invoice.id})}">View invoice</a>
+    </div>
+</div>
+
+<div class="card mt-3" th:if="${booking.status.name() == 'COMPLETED'}">
+    <div class="card-header">Your feedback</div>
+    <div class="card-body">
+        <div th:if="${feedback != null}"><strong th:text="'Rating: ' + ${feedback.rating} + ' / 5'"></strong><div th:text="${feedback.commentText}"></div></div>
+        <form method="post" th:action="@{/customer/bookings/{id}/feedback(id=${booking.id})}" th:if="${feedback == null}">
+            <div class="row g-2">
+                <div class="col-md-2"><select class="form-select" name="rating"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Ok</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select></div>
+                <div class="col-md-8"><input class="form-control" name="comment" placeholder="Write a short comment"></div>
+                <div class="col-md-2"><button class="btn btn-primary w-100">Submit</button></div>
+            </div>
+        </form>
+        <a class="d-block mt-2" th:href="@{/customer/complaints}">File a complaint</a>
+    </div>
+</div>
+</div>
+</body>
+</html>

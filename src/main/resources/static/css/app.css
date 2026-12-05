@@ -1,0 +1,7 @@
+body { background: #f4f6f9; }
+.vehicle-img { height: 160px; object-fit: cover; background: #dde3ea; }
+.no-photo { height: 160px; background: #dde3ea; color: #6c757d; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.stat-card .display-6 { font-size: 1.8rem; font-weight: 600; }
+pre.agreement { background: #fff; border: 1px solid #ced4da; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+.table-sm td, .table-sm th { vertical-align: middle; }
+@media print { nav, .no-print { display: none !important; } body { background: #fff; } }

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Complaints')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Customer complaints</h3>
+<p class="text-muted" th:if="${#lists.isEmpty(complaints)}">No complaints.</p>
+<div class="card mb-3" th:each="c : ${complaints}"><div class="card-body">
+    <div class="d-flex justify-content-between">
+        <h5 th:text="${c.subject}">subject</h5>
+        <span class="badge" th:classappend="${c.status.name() == 'OPEN'} ? 'bg-warning text-dark' : 'bg-success'" th:text="${c.status}">st</span>
+    </div>
+    <div class="text-muted" th:text="${c.customer.name} + ' | ' + ${@fmt.dt(c.createdAt)} + (${c.booking != null} ? ' | booking #' + ${c.booking.id} : '')">info</div>
+    <p th:text="${c.description}">details</p>
+    <div th:if="${c.status.name() == 'RESOLVED'}" class="alert alert-success mb-0" th:text="'Resolution: ' + ${c.resolution}"></div>
+    <form th:if="${c.status.name() == 'OPEN'}" method="post" th:action="@{/staff/complaints/{id}/resolve(id=${c.id})}">
+        <div class="input-group"><input class="form-control" name="resolution" placeholder="How was it resolved?" required><button class="btn btn-success">Mark resolved</button></div>
+    </form>
+</div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pickup')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Pickup - Booking #<span th:text="${booking.id}">1</span></h3>
+<div class="card mb-3"><div class="card-body">
+    <div class="row">
+        <div class="col-md-6">
+            <p class="mb-1"><strong>Customer:</strong> <span th:text="${booking.customer.name}">c</span>
+                <span class="badge bg-secondary" th:text="${booking.customer.verificationStatus}">v</span>
+                <span class="badge bg-danger" th:if="${booking.customer.blacklisted}">BLACKLISTED</span></p>
+            <p class="mb-1"><strong>Vehicle:</strong> <span th:text="${booking.vehicle.title}">v</span></p>
+            <p class="mb-1"><strong>Period:</strong> <span th:text="${@fmt.dt(booking.startTime)} + ' to ' + ${@fmt.dt(booking.endTime)}">p</span></p>
+        </div>
+        <div class="col-md-6">
+            <p class="mb-1"><strong>Type:</strong> <span th:text="${booking.withDriver} ? 'With driver' : 'Self-drive'">t</span></p>
+            <p class="mb-1" th:if="${booking.withDriver}"><strong>Driver:</strong> <span th:text="${booking.driver != null} ? ${booking.driver.name} : 'NOT ASSIGNED - ask the fleet manager'">d</span></p>
+            <p class="mb-1"><strong>Deposit paid:</strong> <span th:text="${@fmt.money(booking.depositAmount)}">0</span></p>
+        </div>
+    </div>
+</div></div>
+<div class="alert alert-success" th:if="${rental != null}">
+    Pickup already recorded. Agreement:
+    <strong th:text="${rental.agreementAccepted} ? 'accepted by the customer - rental is active' : 'waiting for the customer to accept in his account'">status</strong>
+</div>
+<div class="card" th:if="${rental == null}"><div class="card-body">
+    <h5>Record vehicle condition</h5>
+    <form method="post" th:action="@{/staff/pickup/{id}(id=${booking.id})}" enctype="multipart/form-data">
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label">Odometer (km)</label><input class="form-control" type="number" name="odometer" th:value="${booking.vehicle.odometer}" min="0" required></div>
+            <div class="col-md-3"><label class="form-label">Fuel level (%)</label><input class="form-control" type="number" name="fuel" th:value="${booking.vehicle.fuelLevel}" min="0" max="100" required></div>
+            <div class="col-md-6"><label class="form-label">Condition notes</label><input class="form-control" name="notes" placeholder="Existing scratches, dents, interior..."></div>
+            <div class="col-12"><label class="form-label">Condition photos (at least one)</label><input class="form-control" type="file" name="photos" accept="image/*" multiple required></div>
+        </div>
+        <button class="btn btn-primary mt-3" type="submit">Save pickup and create agreement</button>
+    </form>
+</div></div>
+</div>
+</body>
+</html>

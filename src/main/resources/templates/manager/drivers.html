@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Drivers')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Assign drivers</h3>
+<p class="text-muted" th:if="${#lists.isEmpty(needed)}">No booking is waiting for a driver.</p>
+<table class="table bg-white" th:unless="${#lists.isEmpty(needed)}">
+    <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Period</th><th>Available drivers</th></tr></thead>
+    <tbody><tr th:each="row : ${needed}">
+        <td th:text="'#' + ${row.booking.id}">1</td><td th:text="${row.booking.customer.name}">c</td><td th:text="${row.booking.vehicle.title}">v</td>
+        <td th:text="${@fmt.dt(row.booking.startTime)} + ' - ' + ${@fmt.dt(row.booking.endTime)}">p</td>
+        <td>
+            <span class="text-danger" th:if="${#lists.isEmpty(row.drivers)}">No driver is free in this time</span>
+            <form method="post" th:action="@{/manager/drivers/assign}" th:unless="${#lists.isEmpty(row.drivers)}">
+                <input type="hidden" name="bookingId" th:value="${row.booking.id}">
+                <div class="input-group input-group-sm">
+                    <select class="form-select" name="driverId"><option th:each="d : ${row.drivers}" th:value="${d.id}" th:text="${d.name}"></option></select>
+                    <button class="btn btn-primary">Assign</button></div>
+            </form>
+        </td></tr></tbody>
+</table>
+<h5 class="mt-4">Assigned trips</h5>
+<p class="text-muted" th:if="${#lists.isEmpty(assigned)}">None.</p>
+<table class="table table-sm bg-white" th:unless="${#lists.isEmpty(assigned)}">
+    <thead><tr><th>Booking</th><th>Driver</th><th>Customer</th><th>Vehicle</th><th>Period</th><th>Trip status</th></tr></thead>
+    <tbody><tr th:each="b : ${assigned}">
+        <td th:text="'#' + ${b.id}">1</td><td th:text="${b.driver.name}">d</td><td th:text="${b.customer.name}">c</td><td th:text="${b.vehicle.title}">v</td>
+        <td th:text="${@fmt.dt(b.startTime)} + ' - ' + ${@fmt.dt(b.endTime)}">p</td><td th:text="${b.tripStatus}">s</td></tr></tbody>
+</table>
+</div>
+</body>
+</html>

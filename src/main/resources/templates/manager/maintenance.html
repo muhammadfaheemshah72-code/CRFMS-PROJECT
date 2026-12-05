@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Maintenance')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Maintenance</h3>
+<div class="card mb-3 border-warning"><div class="card-header">Service due alerts</div><div class="card-body">
+    <p class="text-muted" th:if="${#lists.isEmpty(due)}">No vehicle needs service now.</p>
+    <table class="table table-sm" th:unless="${#lists.isEmpty(due)}">
+        <thead><tr><th>Vehicle</th><th>Reason</th></tr></thead>
+        <tbody><tr th:each="d : ${due}"><td th:text="${d.vehicle.title}">v</td><td th:text="${d.reason}">r</td></tr></tbody></table>
+</div></div>
+<div class="card mb-3"><div class="card-header">Schedule a service</div><div class="card-body">
+    <form method="post" th:action="@{/manager/maintenance/schedule}">
+        <div class="row g-2">
+            <div class="col-md-3"><select class="form-select" name="vehicleId" required><option value="">Vehicle...</option>
+                <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.title}"></option></select></div>
+            <div class="col-md-3"><input class="form-control" name="type" placeholder="Service type (oil change...)" required></div>
+            <div class="col-md-2"><input class="form-control" type="date" name="date" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="dueKm" placeholder="Due at km (optional)"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Schedule</button></div>
+            <div class="col-12"><input class="form-control" name="notes" placeholder="Notes (optional)"></div>
+        </div>
+    </form>
+    <small class="text-muted">A vehicle with a scheduled service cannot be booked on that date. A vehicle Under Maintenance cannot be booked.</small>
+</div></div>
+<div class="card mb-3"><div class="card-header">Open services</div><div class="card-body">
+    <p class="text-muted" th:if="${#lists.isEmpty(open)}">No open services.</p>
+    <table class="table table-sm" th:unless="${#lists.isEmpty(open)}">
+        <thead><tr><th>Vehicle</th><th>Service</th><th>Date</th><th>Status</th><th></th></tr></thead>
+        <tbody><tr th:each="m : ${open}">
+            <td th:text="${m.vehicle.title}">v</td><td th:text="${m.type}">t</td><td th:text="${@fmt.d(m.scheduledDate)}">d</td><td th:text="${m.status}">s</td>
+            <td>
+                <form class="d-inline" method="post" th:action="@{/manager/maintenance/{id}/start(id=${m.id})}" th:if="${m.status.name() == 'SCHEDULED'}"><button class="btn btn-sm btn-warning">Start service</button></form>
+                <form method="post" th:action="@{/manager/maintenance/{id}/complete(id=${m.id})}" th:if="${m.status.name() == 'IN_PROGRESS'}">
+                    <div class="input-group input-group-sm">
+                        <input class="form-control" type="number" name="odometer" placeholder="Odometer km">
+                        <input class="form-control" type="number" name="cost" placeholder="Cost Rs">
+                        <input class="form-control" name="notes" placeholder="Notes">
+                        <button class="btn btn-success">Complete</button></div>
+                </form>
+            </td></tr></tbody></table>
+</div></div>
+<div class="card"><div class="card-header">Maintenance history</div><div class="card-body">
+    <p class="text-muted" th:if="${#lists.isEmpty(history)}">No history yet.</p>
+    <table class="table table-sm" th:unless="${#lists.isEmpty(history)}">
+        <thead><tr><th>Vehicle</th><th>Service</th><th>Scheduled</th><th>Completed</th><th>Odometer</th><th>Cost</th><th>Status</th></tr></thead>
+        <tbody><tr th:each="m : ${history}"><td th:text="${m.vehicle.title}">v</td><td th:text="${m.type}">t</td><td th:text="${@fmt.d(m.scheduledDate)}">s</td>
+            <td th:text="${@fmt.d(m.completedDate)}">c</td><td th:text="${m.odometerAtService}">o</td><td th:text="${@fmt.money(m.cost)}">c</td><td th:text="${m.status}">st</td></tr></tbody></table>
+</div></div>
+</div>
+</body>
+</html>

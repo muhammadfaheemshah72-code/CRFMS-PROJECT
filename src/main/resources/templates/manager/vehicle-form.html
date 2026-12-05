@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Vehicle')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3 th:text="${vehicle.id == null} ? 'Add vehicle' : 'Edit vehicle'">Vehicle</h3>
+<div class="card"><div class="card-body">
+<form method="post" th:action="@{/manager/vehicles/save}" enctype="multipart/form-data">
+    <input type="hidden" name="id" th:value="${vehicle.id}">
+    <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Plate number</label><input class="form-control" name="plateNumber" th:value="${vehicle.plateNumber}" required></div>
+        <div class="col-md-3"><label class="form-label">Make</label><input class="form-control" name="make" th:value="${vehicle.make}" required></div>
+        <div class="col-md-3"><label class="form-label">Model</label><input class="form-control" name="model" th:value="${vehicle.model}" required></div>
+        <div class="col-md-3"><label class="form-label">Year</label><input class="form-control" type="number" name="modelYear" th:value="${vehicle.modelYear == 0} ? 2023 : ${vehicle.modelYear}" required></div>
+        <div class="col-md-3"><label class="form-label">Category</label>
+            <select class="form-select" name="categoryId" required>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${vehicle.category != null and vehicle.category.id == c.id}"></option></select></div>
+        <div class="col-md-3"><label class="form-label">Branch</label>
+            <select class="form-select" name="branchId" required>
+                <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name} + ' (' + ${b.city} + ')'" th:selected="${vehicle.branch != null and vehicle.branch.id == b.id}"></option></select></div>
+        <div class="col-md-3"><label class="form-label">Daily rate (Rs)</label><input class="form-control" type="number" step="1" min="1" name="dailyRate" th:value="${vehicle.dailyRate}" required></div>
+        <div class="col-md-3"><label class="form-label">Transmission</label>
+            <select class="form-select" name="transmission" required>
+                <option th:each="t : ${transmissions}" th:value="${t}" th:text="${t}" th:selected="${vehicle.transmission == t}"></option></select></div>
+        <div class="col-md-3"><label class="form-label">Fuel level (%)</label><input class="form-control" type="number" min="0" max="100" name="fuelLevel" th:value="${vehicle.fuelLevel}" required></div>
+        <div class="col-md-3"><label class="form-label">Odometer (km)</label><input class="form-control" type="number" min="0" name="odometer" th:value="${vehicle.odometer}" required></div>
+        <div class="col-md-3"><label class="form-label">Service every (km)</label><input class="form-control" type="number" min="0" name="serviceIntervalKm" th:value="${vehicle.serviceIntervalKm}"></div>
+        <div class="col-md-3"><label class="form-label">Service every (days)</label><input class="form-control" type="number" min="0" name="serviceIntervalDays" th:value="${vehicle.serviceIntervalDays}"></div>
+        <div class="col-12"><label class="form-label">Photos (you can choose many)</label><input class="form-control" type="file" name="photos" accept="image/*" multiple>
+            <div class="mt-2"><img th:each="p : ${vehicle.photoList}" th:src="@{'/uploads/' + ${p}}" width="90" class="me-2" alt="photo"></div></div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit">Save vehicle</button>
+    <a class="btn btn-link mt-3" th:href="@{/manager/vehicles}">Back</a>
+</form></div></div>
+</div>
+</body>
+</html>

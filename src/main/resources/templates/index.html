@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<div class="p-4 mb-4 bg-white rounded border">
+    <h1>DriveEasy Rentals</h1>
+    <p class="lead mb-0">Search, book and rent cars (self-drive or with a driver) from our branches in Peshawar, Islamabad and Lahore.</p>
+</div>
+<form method="get" th:action="@{/search}" class="card card-body mb-4">
+    <div class="row g-2">
+        <div class="col-md-3"><label class="form-label">City</label>
+            <input class="form-control" name="city" th:value="${city}" list="cities" placeholder="e.g. Peshawar">
+            <datalist id="cities"><option th:each="b : ${branches}" th:value="${b.city}"></option></datalist></div>
+        <div class="col-md-3"><label class="form-label">Branch</label>
+            <select class="form-select" name="branchId"><option value="">Any branch</option>
+                <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name} + ' (' + ${b.city} + ')'" th:selected="${branchId != null and branchId == b.id}"></option></select></div>
+        <div class="col-md-3"><label class="form-label">Category</label>
+            <select class="form-select" name="categoryId"><option value="">Any category</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${categoryId != null and categoryId == c.id}"></option></select></div>
+        <div class="col-md-3"><label class="form-label">Transmission</label>
+            <select class="form-select" name="transmission"><option value="">Any</option>
+                <option value="MANUAL" th:selected="${transmission != null and transmission.name() == 'MANUAL'}">Manual</option>
+                <option value="AUTOMATIC" th:selected="${transmission != null and transmission.name() == 'AUTOMATIC'}">Automatic</option></select></div>
+        <div class="col-md-3"><label class="form-label">Pickup date and time</label>
+            <input type="datetime-local" class="form-control" name="start" ></div>
+        <div class="col-md-3"><label class="form-label">Return date and time</label>
+            <input type="datetime-local" class="form-control" name="end" ></div>
+        <div class="col-md-2"><label class="form-label">Min price / day</label>
+            <input type="number" class="form-control" name="minPrice" th:value="${minPrice}"></div>
+        <div class="col-md-2"><label class="form-label">Max price / day</label>
+            <input type="number" class="form-control" name="maxPrice" th:value="${maxPrice}"></div>
+        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Search</button></div>
+    </div>
+</form>
+<div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Live availability</h5><p>Dates are checked against bookings and maintenance, so a vehicle is never double booked.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Verified customers</h5><p>Upload your CNIC and license once. Staff verify them before your first booking.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Clear billing</h5><p>Your bill is taken from the security deposit and the rest is refunded.</p></div></div></div>
+</div>
+</div>
+</body>
+</html>

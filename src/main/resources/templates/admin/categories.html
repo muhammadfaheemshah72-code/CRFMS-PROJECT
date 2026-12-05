@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Categories and Rates')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Vehicle categories and rental rates</h3>
+<div class="card mb-3"><div class="card-body">
+    <h6>Add category</h6>
+    <form method="post" th:action="@{/admin/categories/save}">
+        <div class="row g-2">
+            <div class="col-md-2"><input class="form-control" name="name" placeholder="Name" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="dailyRate" placeholder="Daily rate" min="1" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="driverDailyCharge" placeholder="Driver / day" min="0" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="lateFinePerHour" placeholder="Late fine / hour" min="0" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="freeKmPerDay" placeholder="Free km / day" min="0" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="extraKmRate" placeholder="Extra km rate" min="0" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="fuelRate" placeholder="Fuel % rate" min="0" required></div>
+            <div class="col-md-2"><input class="form-control" type="number" name="securityDeposit" placeholder="Deposit" min="0" required></div>
+            <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="selfDriveAllowed" value="true" checked id="sd"><label class="form-check-label" for="sd">Self-drive allowed</label></div></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+        </div>
+    </form>
+</div></div>
+<div class="card mb-2" th:each="c : ${categories}"><div class="card-body">
+    <form method="post" th:action="@{/admin/categories/save}">
+        <input type="hidden" name="id" th:value="${c.id}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label small">Name</label><input class="form-control form-control-sm" name="name" th:value="${c.name}" required></div>
+            <div class="col-md-1"><label class="form-label small">Daily</label><input class="form-control form-control-sm" type="number" name="dailyRate" th:value="${c.dailyRate}" required></div>
+            <div class="col-md-1"><label class="form-label small">Driver</label><input class="form-control form-control-sm" type="number" name="driverDailyCharge" th:value="${c.driverDailyCharge}" required></div>
+            <div class="col-md-1"><label class="form-label small">Late / h</label><input class="form-control form-control-sm" type="number" name="lateFinePerHour" th:value="${c.lateFinePerHour}" required></div>
+            <div class="col-md-1"><label class="form-label small">Free km</label><input class="form-control form-control-sm" type="number" name="freeKmPerDay" th:value="${c.freeKmPerDay}" required></div>
+            <div class="col-md-1"><label class="form-label small">Extra km</label><input class="form-control form-control-sm" type="number" name="extraKmRate" th:value="${c.extraKmRate}" required></div>
+            <div class="col-md-1"><label class="form-label small">Fuel %</label><input class="form-control form-control-sm" type="number" name="fuelRate" th:value="${c.fuelShortfallRatePerPercent}" required></div>
+            <div class="col-md-1"><label class="form-label small">Deposit</label><input class="form-control form-control-sm" type="number" name="securityDeposit" th:value="${c.securityDeposit}" required></div>
+            <div class="col-md-1"><div class="form-check"><input class="form-check-input" type="checkbox" name="selfDriveAllowed" value="true" th:checked="${c.selfDriveAllowed}"><label class="form-check-label small">Self-drive</label></div></div>
+            <div class="col-md-2 text-nowrap"><button class="btn btn-sm btn-outline-primary">Save</button>
+                <span class="badge" th:classappend="${c.active} ? 'bg-success' : 'bg-secondary'" th:text="${c.active} ? 'Active' : 'Inactive'">s</span></div>
+        </div>
+    </form>
+    <form class="mt-1" method="post" th:action="@{/admin/categories/{id}/toggle(id=${c.id})}">
+        <input type="hidden" name="active" th:value="${!c.active}"><button class="btn btn-sm btn-link p-0" th:text="${c.active} ? 'Deactivate category' : 'Activate category'">t</button></form>
+</div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Verification')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>CNIC and Driving License</h3>
+<div class="alert" th:classappend="${currentUser.verificationStatus.name() == 'APPROVED'} ? 'alert-success' : (${currentUser.verificationStatus.name() == 'REJECTED'} ? 'alert-danger' : 'alert-warning')">
+    Status: <strong th:text="${currentUser.verificationStatus}">status</strong>
+    <span th:if="${currentUser.verificationRemark != null}" th:text="' - ' + ${currentUser.verificationRemark}"></span>
+</div>
+<div class="alert alert-info">Rules: customers under 21, or with an expired license, cannot rent self-drive (they can rent with a driver).</div>
+<div class="card"><div class="card-body">
+<form method="post" th:action="@{/customer/verification}" enctype="multipart/form-data">
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">CNIC number (13 digits)</label><input class="form-control" name="cnic" th:value="${currentUser.cnic}" required></div>
+        <div class="col-md-4"><label class="form-label">License number</label><input class="form-control" name="licenseNumber" th:value="${currentUser.licenseNumber}" required></div>
+        <div class="col-md-4"><label class="form-label">License expiry date</label><input class="form-control" type="date" name="licenseExpiry" th:value="${currentUser.licenseExpiry}" required></div>
+        <div class="col-md-6"><label class="form-label">CNIC picture / pdf</label><input class="form-control" type="file" name="cnicFile" accept="image/*,.pdf">
+            <small th:if="${currentUser.cnicFile != null}">Uploaded: <a th:href="@{'/uploads/' + ${currentUser.cnicFile}}" target="_blank">view</a></small></div>
+        <div class="col-md-6"><label class="form-label">Driving license picture / pdf</label><input class="form-control" type="file" name="licenseFile" accept="image/*,.pdf">
+            <small th:if="${currentUser.licenseFile != null}">Uploaded: <a th:href="@{'/uploads/' + ${currentUser.licenseFile}}" target="_blank">view</a></small></div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit">Submit for verification</button>
+</form></div></div>
+</div>
+</body>
+</html>

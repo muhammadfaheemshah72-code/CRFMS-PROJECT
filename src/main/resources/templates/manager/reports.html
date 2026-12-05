@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reports')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Reports (export as CSV)</h3>
+<div class="list-group">
+    <a class="list-group-item list-group-item-action" th:href="@{/manager/reports/revenue.csv}">Revenue per branch</a>
+    <a class="list-group-item list-group-item-action" th:href="@{/manager/reports/invoices.csv}">All invoices</a>
+    <a class="list-group-item list-group-item-action" th:href="@{/manager/reports/fleet.csv}">Fleet status and usage</a>
+    <a class="list-group-item list-group-item-action" th:href="@{/manager/reports/maintenance.csv}">Maintenance due</a>
+</div>
+<p class="mt-3 text-muted">Open the CSV files in Excel. The dashboard shows the same numbers as charts.</p>
+</div>
+</body>
+</html>

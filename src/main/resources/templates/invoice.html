@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Invoice')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between">
+        <div><h3 class="mb-0">DriveEasy Rentals</h3><div class="text-muted">Invoice</div></div>
+        <div class="text-end"><h4 th:text="${invoice.invoiceNumber}">INV</h4><div th:text="${@fmt.dt(invoice.createdAt)}">date</div></div>
+    </div>
+    <hr>
+    <div class="row mb-3">
+        <div class="col-md-6"><strong>Customer</strong><br><span th:text="${booking.customer.name}">name</span><br><span th:text="${booking.customer.email}">email</span></div>
+        <div class="col-md-6"><strong>Vehicle</strong><br><span th:text="${booking.vehicle.title}">car</span><br>
+            <span th:text="${@fmt.dt(booking.startTime)} + ' to ' + ${@fmt.dt(booking.endTime)}">period</span><br>
+            <span th:text="'Returned: ' + ${@fmt.dt(rental.returnedAt)}">returned</span></div>
+    </div>
+    <table class="table">
+        <thead><tr><th>Description</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+            <tr th:each="l : ${invoice.lines}"><td th:text="${l.description}">line</td><td class="text-end" th:text="${@fmt.money(l.amount)}">0</td></tr>
+        </tbody>
+        <tfoot>
+            <tr><th>Total bill</th><th class="text-end" th:text="${@fmt.money(invoice.total)}">0</th></tr>
+            <tr><td>Security deposit paid</td><td class="text-end" th:text="${@fmt.money(invoice.depositPaid)}">0</td></tr>
+            <tr class="table-success"><td><strong>Refund to customer</strong></td><td class="text-end"><strong th:text="${@fmt.money(invoice.refundAmount)}">0</strong></td></tr>
+            <tr class="table-danger" th:if="${invoice.amountDue.signum() > 0}"><td><strong>Extra amount to pay</strong></td><td class="text-end"><strong th:text="${@fmt.money(invoice.amountDue)}">0</strong></td></tr>
+        </tfoot>
+    </table>
+    <h6>Payments (simulated)</h6>
+    <table class="table table-sm">
+        <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Note</th><th class="text-end">Amount</th></tr></thead>
+        <tbody><tr th:each="p : ${payments}"><td th:text="${@fmt.dt(p.createdAt)}">d</td><td th:text="${p.type}">t</td><td th:text="${p.referenceNo}">r</td><td th:text="${p.note}">n</td><td class="text-end" th:text="${@fmt.money(p.amount)}">0</td></tr></tbody>
+    </table>
+    <button class="btn btn-outline-secondary no-print" onclick="window.print()">Print / Save as PDF</button>
+</div></div>
+</div>
+</body>
+</html>

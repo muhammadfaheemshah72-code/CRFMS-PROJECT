@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Customers')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div class="container my-4">
+<div th:replace="~{fragments :: flash}"></div>
+<h3>Customers and blacklist</h3>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Name</th><th>Email</th><th>Verification</th><th>Blacklist</th></tr></thead>
+    <tbody><tr th:each="c : ${customers}">
+        <td th:text="${c.name}">n</td><td th:text="${c.email}">e</td>
+        <td><span class="badge bg-secondary" th:text="${c.verificationStatus}">v</span></td>
+        <td>
+            <div th:if="${c.blacklisted}">
+                <span class="badge bg-danger" th:text="'Blacklisted: ' + ${c.blacklistReason}">b</span>
+                <form class="d-inline" method="post" th:action="@{/staff/customers/{id}/unblacklist(id=${c.id})}"><button class="btn btn-sm btn-outline-secondary">Remove</button></form>
+            </div>
+            <form th:unless="${c.blacklisted}" method="post" th:action="@{/staff/customers/{id}/blacklist(id=${c.id})}">
+                <div class="input-group input-group-sm"><input class="form-control" name="reason" placeholder="Reason" required><button class="btn btn-outline-danger">Blacklist</button></div>
+            </form>
+        </td></tr></tbody>
+</table>
+</div>
+</body>
+</html>
